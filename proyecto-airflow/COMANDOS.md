@@ -26,6 +26,8 @@
 | Minikube | `kubectl --context=minikube get deployment airflow-etl` | Comprobar réplicas y disponibilidad | `READY` mostró `1/1`; `UP-TO-DATE` y `AVAILABLE` también mostraron `1`. |
 | Minikube | `kubectl --context=minikube port-forward deployment/airflow-etl 8083:8080` | Abrir temporalmente la interfaz de Airflow desde el clúster local | En `http://localhost:8083` se mostró el DAG `etl_productos`; no se ejecutó en Kubernetes. |
 | Configuración local | Cambio de la contraseña de prueba | Usar una contraseña local distinta del valor de ejemplo | Contraseña actualizada; no se registra el valor. |
+| Limpieza Compose | `docker compose down -v` | Detener Compose y eliminar el volumen de datos local tras guardar la evidencia | Se eliminaron los contenedores, la red y el volumen `proyecto-airflow_postgres_data`. |
+| Limpieza Minikube | `kubectl --context=minikube delete -f k8s/airflow-deployment.yaml` | Eliminar el Deployment de la práctica | Kubernetes confirmó que `airflow-etl` fue eliminado del namespace `default`. |
 
 Registra los comandos principales en orden. Incluye la ejecución del DAG, la
 consulta a PostgreSQL, la prueba de persistencia, la construcción de la imagen
