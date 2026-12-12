@@ -2,6 +2,23 @@
 
 | Fase | Comando o acción | Qué quería comprobar | Resultado observado |
 |---|---|---|---|
+| Preparación | `mv .env.example .env` | Crear la configuración local | Se creó `.env`; después se restauró la plantilla `.env.example`. |
+| Validación | `docker compose config -1` | Validar la configuración de Compose | Falló porque se escribió `-1` (uno) en lugar de `-q`. |
+| Validación | `docker compose config -q` | Validar la configuración de Compose | Terminó sin salida ni errores. |
+| Arranque | `docker compose up -d` | Iniciar Airflow y PostgreSQL | Airflow se inició y PostgreSQL quedó `healthy`. |
+| Estado | `docker compose ps` | Revisar el estado y los puertos | Airflow quedó `Up` en `127.0.0.1:8082`; PostgreSQL quedó `Up (healthy)`. |
+| Logs | `docker compose logs --tail=100 airflow` | Revisar el arranque de Airflow | Se inicializó la base de metadatos; aparecieron advertencias de dependencias, sin errores de arranque en la salida compartida. |
+| Ejecución ETL | Ejecutar manualmente `etl_productos` desde la interfaz de Airflow | Comprobar extracción, transformación y carga | La primera ejecución falló en `cargar` por conectarse a `localhost`; tras corregir `ETL_DB_HOST`, una ejecución terminó con las tres tareas exitosas. |
+| Diagnóstico de datos | `docker compose exec postgres psql -U airflow -d datos -c "\l"` | Confirmar que existe la base `datos` | La base `datos` aparece en la lista. |
+| Consulta inicial | `docker compose exec postgres psql -U airflow -d datos -c "SELECT * FROM productos ORDER BY id;"` | Consultar los resultados de la ETL | Antes de corregir y ejecutar correctamente la carga, PostgreSQL respondió que la relación `productos` no existía. |
+| Aplicar configuración | `docker compose up -d airflow` | Recrear Airflow con el valor actualizado de `ETL_DB_HOST` | Airflow se recreó para recoger la configuración; después se volvió a ejecutar el DAG desde la interfaz. |
+| Consulta de resultados | `docker compose exec postgres psql -U airflow -d datos -c "SELECT * FROM productos ORDER BY id;"` | Verificar filas y valores transformados | Se comprobaron `TECLADO` (24.20), `RATON` (12.10) y `PANTALLA` (121.00). |
+| Segunda ejecución | Ejecutar manualmente `etl_productos` otra vez desde la interfaz de Airflow | Comprobar el efecto de repetir la carga | La ejecución terminó correctamente y añadió otras tres filas; la tabla quedó con seis filas. |
+| Persistencia | `docker compose down` | Detener Compose sin eliminar el volumen | Se eliminaron los contenedores y la red; no se usó `-v`. |
+| Persistencia | `docker compose up -d` | Volver a iniciar los servicios | PostgreSQL quedó `healthy` y Airflow se inició. |
+| Persistencia | `docker compose exec postgres psql -U airflow -d datos -c "SELECT * FROM productos ORDER BY id;"` | Comprobar los datos tras reiniciar Compose | La tabla conservó las seis filas. |
+| Imagen Docker | `docker build -t airflow-etl:1.0 .` | Construir la imagen personalizada desde el Dockerfile | La construcción terminó correctamente; ambas instrucciones `COPY` se ejecutaron y se creó `airflow-etl:1.0`. |
+| Verificación de imagen | `docker run --run --entrypoint ls airflow ls airflow-etl:1.0 ...`; después `docker run --rm --entrypoint ls airflow ls airflow-etl:1.0 /opt/airflow/dags/etl_productos.py /opt/airflow/data/productos.csv`; finalmente `docker run --rm --entrypoint ls airflow-etl:1.0 /opt/airflow/dags/etl_productos.py /opt/airflow/data/productos.csv` | Listar el DAG y el CSV dentro de la imagen | Los primeros intentos fallaron por errores en las opciones y el orden de la imagen. El comando corregido listó las dos rutas dentro de `airflow-etl:1.0`. |
 
 Registra los comandos principales en orden. Incluye la ejecución del DAG, la
 consulta a PostgreSQL, la prueba de persistencia, la construcción de la imagen
