@@ -1,13 +1,22 @@
-# Kit de la evaluación final
+# Contenedores y virtualización
 
-La [entrega final](./ENTREGA_FINAL.md) y la [guía](./GUIA_TRABAJO.md) describen
-una práctica sencilla con Docker Compose, Airflow y PostgreSQL, seguida de
-dos ejercicios breves de Docker y Kubernetes local.
+## Entrega final de módulo
 
-La carpeta [proyecto-airflow/](./proyecto-airflow/) contiene el proyecto que
-debes copiar a tu repositorio: DAG ETL, CSV de ejemplo, Docker Compose,
-inicialización de PostgreSQL, un Dockerfile para completar, un Deployment
-para Minikube y plantillas de entrega.
+**Autor:** Iván Vite Rodríguez
 
-Empieza leyendo el enunciado. Después copia el contenido de `proyecto-airflow`
-a un repositorio propio de GitHub y sigue los pasos de la guía.
+Repositorio de la entrega final del módulo de Contenedores y virtualización.
+
+## Entorno en el que se realizó la práctica
+
+- **Sistema operativo:** Ubuntu 26.04
+- **Minikube:** v1.39.0
+- **Kubernetes en Minikube:** v1.37.0
+
+## Documentación y evidencias
+
+- [Instrucciones para clonar, preparar y ejecutar el proyecto](./proyecto-airflow/README.md)
+- [Comandos ejecutados y resultados](./proyecto-airflow/COMANDOS.md)
+- [Fallos encontrados y soluciones](./proyecto-airflow/FALLOS.md)
+- [Evidencias de la entrega](./proyecto-airflow/evidencias/Entrega_Final_Evidencias.pdf)
+
+## Conclusiones
