@@ -1,48 +1,96 @@
-# Entrega final — ETL con Airflow y PostgreSQL
+# Instrucciones
 
-## Alumno y repositorio
+## Clonar el repositorio
 
-- **Nombre:**
-- **URL del repositorio:**
+Repositorio: https://github.com/ivandev0ps/pontia_contenedores_virtualizacion_entrega
 
-## Requisitos
+```bash
+git clone https://github.com/ivandev0ps/pontia_contenedores_virtualizacion_entrega.git
+cd pontia_contenedores_virtualizacion_entrega/proyecto-airflow
+```
 
-Indica tu sistema operativo y las versiones de Docker, Docker Compose,
-Minikube y `kubectl`.
+## Preparar el entorno local
 
-## Arrancar el proyecto
+Crea `.env` a partir de la plantilla. En Linux o macOS:
 
-1. Copia `.env.example` a `.env` y utiliza una contraseña local de prueba.
-2. Ejecuta `docker compose config -q`.
-3. Ejecuta `docker compose up -d`.
-4. Abre Airflow en [http://localhost:8082](http://localhost:8082).
-5. Ejecuta el DAG `etl_productos`.
+```bash
+cp .env.example .env
+```
 
-Describe aquí cómo preparaste y arrancaste el proyecto, y cómo resolviste el
-fallo de configuración del material inicial.
+En Windows PowerShell:
 
-## Comprobar la ETL
+```powershell
+Copy-Item .env.example .env
+```
+
+Establece en `.env` una contraseña local de prueba. No compartas ni subas ese
+archivo.
+
+## Arrancar Airflow y ejecutar la ETL
+
+Valida la configuración e inicia los servicios:
+
+```bash
+docker compose config -q
+docker compose up -d
+docker compose ps
+```
+
+Abre [http://localhost:8082](http://localhost:8082) y ejecuta manualmente el
+DAG `etl_productos`.
+
+Consulta los resultados en PostgreSQL:
 
 ```bash
 docker compose exec postgres psql -U airflow -d datos \
   -c "SELECT id, nombre, precio_con_iva FROM productos ORDER BY id;"
 ```
 
-Explica qué transformación realiza el DAG y adjunta o enlaza la evidencia de
-la ejecución y de los resultados.
+Para comprobar la persistencia, detén y vuelve a iniciar Compose, y repite la
+consulta:
 
-## Persistencia y limpieza
+```bash
+docker compose down
+docker compose up -d
+```
 
-Describe el resultado de detener y volver a iniciar Compose. Indica también
-cómo detener el proyecto sin borrar los datos y qué comando los eliminaría.
+`docker compose down` conserva los datos. No uses `docker compose down -v`
+hasta que ya no necesites el volumen ni la evidencia de persistencia.
 
-## Imagen de Docker y Deployment local
+## Construir y comprobar la imagen
 
-Documenta cómo construiste `airflow-etl:1.0`, verificaste el DAG y el CSV
-dentro de la imagen y arrancaste Airflow con el Deployment en Minikube.
-Incluye cómo consultaste la interfaz mediante `port-forward` y cómo retirar
-el Deployment al terminar. La ETL solo se ejecuta en Compose.
+Desde la raíz de `proyecto-airflow`, construye la imagen y comprueba que
+contiene el DAG y el CSV:
 
-## Conclusiones
+```bash
+docker build -t airflow-etl:1.0 .
+docker run --rm --entrypoint ls airflow-etl:1.0 \
+  /opt/airflow/dags/etl_productos.py \
+  /opt/airflow/data/productos.csv
+```
 
-Resume qué aprendiste y qué mejorarías.
+## Desplegar Airflow en Minikube
+
+Inicia Minikube, carga la imagen y aplica el Deployment:
+
+```bash
+minikube start --driver=docker
+minikube image load airflow-etl:1.0
+kubectl --context=minikube apply -f k8s/airflow-deployment.yaml
+kubectl --context=minikube rollout status deployment/airflow-etl --timeout=180s
+kubectl --context=minikube get deployment airflow-etl
+```
+
+Cuando `READY` muestre `1/1`, abre el acceso temporal:
+
+```bash
+kubectl --context=minikube port-forward deployment/airflow-etl 8083:8080
+```
+
+Visita [http://localhost:8083](http://localhost:8083) y comprueba que aparece
+`etl_productos`. No ejecutes el DAG en Kubernetes; la ETL se ejecuta en
+Compose. Al terminar, detén `port-forward` con `Ctrl+C` y elimina el Deployment:
+
+```bash
+kubectl --context=minikube delete -f k8s/airflow-deployment.yaml
+```
