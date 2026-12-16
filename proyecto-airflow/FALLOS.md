@@ -7,6 +7,3 @@
 | No se pudieron listar los archivos de la imagen. | El primer intento devolvió `unknown flag: --run`; los siguientes intentaron descargar `airflow:latest` y recibieron `pull access denied`. | Se escribió `--run` en vez de `--rm`. En los intentos siguientes, `airflow` quedó en la posición del nombre de imagen, antes de `airflow-etl:1.0`. | Usar `docker run --rm --entrypoint ls airflow-etl:1.0 /opt/airflow/dags/etl_productos.py /opt/airflow/data/productos.csv`. | El comando corregido listó las rutas del DAG y del CSV dentro de la imagen. |
 | Minikube no reconoció el subcomando `load`. | `minikube load airflow-etl:1.0` devolvió `unknown command "load" for "minikube"`. | Para cargar una imagen local, el comando requiere el subcomando `image`. | Se usó `minikube image load airflow-etl:1.0`. | El Deployment arrancó con `airflow-etl:1.0` y el rollout terminó correctamente. |
 
-Registra el fallo real que encuentres en la configuración inicial y cualquier
-otro problema relevante. Si algo funciona a la primera, documenta esa
-comprobación en `COMANDOS.md`; no inventes errores.
