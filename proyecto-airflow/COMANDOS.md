@@ -28,7 +28,3 @@
 | Configuración local | Cambio de la contraseña de prueba | Usar una contraseña local distinta del valor de ejemplo | Contraseña actualizada; no se registra el valor. |
 | Limpieza Compose | `docker compose down -v` | Detener Compose y eliminar el volumen de datos local tras guardar la evidencia | Se eliminaron los contenedores, la red y el volumen `proyecto-airflow_postgres_data`. |
 | Limpieza Minikube | `kubectl --context=minikube delete -f k8s/airflow-deployment.yaml` | Eliminar el Deployment de la práctica | Kubernetes confirmó que `airflow-etl` fue eliminado del namespace `default`. |
-
-Registra los comandos principales en orden. Incluye la ejecución del DAG, la
-consulta a PostgreSQL, la prueba de persistencia, la construcción de la imagen
-y la comprobación del Deployment. No pegues contraseñas ni tokens.
