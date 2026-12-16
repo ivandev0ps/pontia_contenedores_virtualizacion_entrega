@@ -14,6 +14,7 @@ Repositorio de la entrega final del módulo de Contenedores y virtualización.
 
 ## Documentación y evidencias
 
+- [Explicación del flujo y la arquitectura](./FLUJO_Y_ARQUITECTURA.md)
 - [Instrucciones para clonar, preparar y ejecutar el proyecto](./proyecto-airflow/README.md)
 - [Comandos ejecutados y resultados](./proyecto-airflow/COMANDOS.md)
 - [Fallos encontrados y soluciones](./proyecto-airflow/FALLOS.md)
