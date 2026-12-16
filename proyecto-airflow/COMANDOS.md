@@ -3,7 +3,6 @@
 | Fase | Comando o acción | Qué quería comprobar | Resultado observado |
 |---|---|---|---|
 | Preparación | `mv .env.example .env` | Crear la configuración local | Se creó `.env`; después se restauró la plantilla `.env.example`. |
-| Validación | `docker compose config -1` | Validar la configuración de Compose | Falló porque se escribió `-1` (uno) en lugar de `-q`. |
 | Validación | `docker compose config -q` | Validar la configuración de Compose | Terminó sin salida ni errores. |
 | Arranque | `docker compose up -d` | Iniciar Airflow y PostgreSQL | Airflow se inició y PostgreSQL quedó `healthy`. |
 | Estado | `docker compose ps` | Revisar el estado y los puertos | Airflow quedó `Up` en `127.0.0.1:8082`; PostgreSQL quedó `Up (healthy)`. |
