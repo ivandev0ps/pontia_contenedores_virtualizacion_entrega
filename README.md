@@ -20,3 +20,5 @@ Repositorio de la entrega final del módulo de Contenedores y virtualización.
 - [Evidencias de la entrega](./proyecto-airflow/evidencias/Entrega_Final_Evidencias.pdf)
 
 ## Conclusiones
+
+Yo sé que no alcanzaba el tiempo, pero me hubiera gustado ver como se podía montar el modelo medallon en uno o varios contenedores, igual probaré haciendolo en mis ratos libres.
